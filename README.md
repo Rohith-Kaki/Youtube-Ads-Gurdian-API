@@ -5,16 +5,14 @@
 
 ## Table of Contents
 
-- Overview
-- Project Structure
-- System Architecture
-- Tech Stack
-- GCP Configuration
-- Local Setup
-- Environment Variables
-- Running the Application
-- API Usage
-
+- [Overview](#overview)
+- [Project Structure](#project-structure)
+- [Flow Summary](#flow-summary)
+- [Tech Stack](#tech-stack)
+- [GCP Configuration](#gcp-configuration)
+- [Local Setup](#local-setup)
+- [Environment Variables](#environment-variables)
+- [Running the Application](#running-the-application)
 ## Overview
 
 This system automatically audits marketing or advertisement videos to check if they follow **YouTube compliance guidelines**.
@@ -29,22 +27,31 @@ The system then identifies any policy violations and generates a compliance repo
 ## Project Structure
 
 ```
-backend/
-    └── src/
-        ├── api/
-        │   └── server.py
-        ├── graph/
-        │   ├── __init__.py
-        │   ├── nodes.py
-        │   ├── state.py
-        │   └── workflow.py
-        └── services/
-            ├── __init__.py
-            └── video_indexer.py
+youtube-ads-gurdian-api/
+    ├── README.md
+    ├── example-service-account-key.json
+    ├── extracted_speech.json
+    ├── extracted_text.json
+    ├── main.py
+    ├── pyproject.toml
+    ├── .env.example
+    ├── .python-version
+    └── backend/
+        └── src/
+            ├── api/
+            │   └── server.py
+            ├── graph/
+            │   ├── __init__.py
+            │   ├── nodes.py
+            │   ├── state.py
+            │   └── workflow.py
+            └── services/
+                ├── __init__.py
+                └── video_indexer.py
 ```
 
 
-## What the system does
+## Flow Summary
 
 1. Accepts a video URL
 2. Downloads the video
@@ -56,7 +63,103 @@ backend/
 6. Sends context to an LLM
 7. Generates a structured compliance report
 
----
+## Tech Stack
+- Python
+- Google Cloud
+- FastAPI
+- LangGraph
+- LangSmith
 
-# System Architecture
+## GCP Configuration
+>Follow these steps to set up Google Cloud for the project.
 
+#### 1. Create a Project
+- Go to: https://console.cloud.google.com/
+- Click **New Project** and create one.
+
+#### 2. Create Service Account
+
+1. Go to **IAM & Admin → Service Accounts**  
+   https://console.cloud.google.com/iam-admin/serviceaccounts
+
+2. Click **Create Service Account**
+
+3. Assign the role Project > Editor
+4. Open the created account → **Keys** → **Add Key → JSON**
+
+5. Download and and rename to: `service-account-key.json`
+6. Place it in the project root
+
+#### Enable API's 
+> **Important** Enable these services
+- [Cloud Storage](https://console.cloud.google.com/apis/library/storage-component.googleapis.com)
+
+- [Video Intelligence]( https://console.cloud.google.com/apis/library/videointelligence.googleapis.com)
+
+- [Vertex AI](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com)
+
+- [Vertex AI Search / Vector Search](https://console.cloud.google.com/apis/library/vectorsearch.googleapis.com)
+
+#### 4. Create Cloud Storage Bucket
+1. Go to: https://console.cloud.google.com/storage  
+2. Click **Create Bucket**
+3. Upload compliance PDFs from the `/data` folder
+
+
+#### 5. Create Vertex AI Data Store
+
+1. Go to: https://console.cloud.google.com/vertex-ai/search  
+2. Click **Create Data Stores** → Select: **Custom search (general)**  
+3. Create a **Data Store** & Select **Cloud Storage**
+4. Select **Documents** under **Unstructured Data Import (Document Search & RAG)**
+5. Select **One time** under **Synchronization frequency**
+6. Connect your GCS bucket: (Where your pdf's are uploaded) `gs://your-bucket-name/`
+7. Wait for the documents status to be **Indexed**
+
+#### 6. Deploy the Search App
+1. Switch to Apps (left panel)
+2. Select: **Custom search (general)**  
+3. Multi-region: **Global/us-central1**
+4. Select the created `AI Data Store`
+5. Click **Deploy** (default settings).
+
+
+## Local Setup
+
+#### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Rohith-Kaki/Youtube-Ads-Gurdian-API.git
+cd youtube-ads-guardian-api
+```
+
+#### 2. Install Dependencies
+```bash
+pip install uv
+uv init
+uv sync
+```
+This will:
+- Create a virtual environment
+- Install all dependencies from `pyproject.toml`
+
+
+## Environment Variables
+> Copy `.env.example` to `.env` and replace the placeholder values with your actual credentials.
+
+## Running the Application
+Start the API server:
+```bash
+uv run uvicorn backend.src.api.server:app --reload
+```
+Open in browser:
+```bash
+http://localhost:8000/docs
+```
+Test the API
+- Find the /audit endpoint
+- Click Try it out
+- Paste a YouTube advertisement URL
+- Execute to get the compliance report
+
+> **Wait for the Magic to happen ✨, Thankyou!**
