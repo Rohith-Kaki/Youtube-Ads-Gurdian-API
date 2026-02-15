@@ -1,4 +1,4 @@
-# Youtube Ads Gurdian
+# Youtube Ads Guardian
 
 > An end-to-end deployable AI system that analyzes youtube advertisements for regulatory compliance using speech analysis, OCR, semantic document retrieval, and LLM-based auditing.
 
@@ -10,9 +10,12 @@
 - [Flow Summary](#flow-summary)
 - [Tech Stack](#tech-stack)
 - [GCP Configuration](#gcp-configuration)
+- [LangSmith Configuration](#langSmith-configuration)
 - [Local Setup](#local-setup)
 - [Environment Variables](#environment-variables)
 - [Running the Application](#running-the-application)
+- [LangSmith Observability](#langsmith-observability)
+
 ## Overview
 
 This system automatically audits marketing or advertisement videos to check if they follow **YouTube compliance guidelines**.
@@ -23,11 +26,13 @@ It analyzes:
 
 The system then identifies any policy violations and generates a compliance report.
 
+Built with **Google Cloud**, **LangGraph orchestration**, and **LLM-powered intelligence**, this project demonstrates a production-style pipeline for scalable content moderation and regulatory analysis.
+
 
 ## Project Structure
 
 ```
-youtube-ads-gurdian-api/
+youtube-ads-Guardian-api/
     ├── README.md
     ├── example-service-account-key.json
     ├── extracted_speech.json
@@ -124,12 +129,17 @@ youtube-ads-gurdian-api/
 5. Click **Deploy** (default settings).
 
 
+## LangSmith Configuration
+1. Go to: `https://smith.langchain.com/`
+2. Navigate to: **Settings → API Keys**
+3. Create a new API key.
+
 ## Local Setup
 
 #### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Rohith-Kaki/Youtube-Ads-Gurdian-API.git
+git clone https://github.com/Rohith-Kaki/Youtube-Ads-Guardian-API.git
 cd youtube-ads-guardian-api
 ```
 
@@ -162,4 +172,23 @@ Test the API
 - Paste a YouTube advertisement URL
 - Execute to get the compliance report
 
-> **Wait for the Magic to happen ✨, Thankyou!**
+**Wait for the Magic to happen ✨**
+
+## LangSmith Observability
+This project supports **LangSmith** for tracing and monitoring LLM calls and workflow execution at each node.
+
+It helps you:
+- View full request flow
+- Inspect prompts and responses
+- Debug failures
+- Monitor latency and token usage
+
+> Once the execution is done.
+1. Open: https://smith.langchain.com/
+2 .Select your project
+3. You will see:
+    - Graph execution steps
+    - Node inputs/outputs
+    - LLM calls
+    - Errors (if any)
+    - Latency
